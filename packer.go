@@ -13,9 +13,8 @@ type Packer struct {
 	opts         Options
 	store        *jobstore.Store
 	audit        *audit.Logger
-	mu           sync.RWMutex
-	closed       bool
-	jobListCache []Job
+	mu     sync.RWMutex
+	closed bool
 }
 
 func New(opts Options) (*Packer, error) {

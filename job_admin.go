@@ -27,15 +27,16 @@ func (p *Packer) MarkVerified(jobID string) error {
 	return p.store.Put(jobID, rec.Job, rec.Bundle)
 }
 
+// ListJobs returns a freshly built, defensively copied slice on every call.
+// It must not hand out an internal cached slice: a caller that mutates the
+// returned slice (e.g. reassigning an element's ID for sorting) must not be
+// able to corrupt later results or the underlying store, and a stale cache
+// would also make refresh return outdated IDs that ExportBundle can't resolve.
 func (p *Packer) ListJobs() []Job {
-	if p.jobListCache != nil {
-		return p.jobListCache
-	}
 	stored := p.store.List()
 	out := make([]Job, len(stored))
 	for i, j := range stored {
 		out[i] = jobFromStore(j)
 	}
-	p.jobListCache = out
-	return p.jobListCache
+	return out
 }
